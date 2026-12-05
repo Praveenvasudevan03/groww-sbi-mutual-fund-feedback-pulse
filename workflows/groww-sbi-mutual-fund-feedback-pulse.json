@@ -1,1 +1,328 @@
-{"name":"Groww SBI Mutual Fund Feedback Pulse","nodes":[{"parameters":{},"type":"n8n-nodes-base.manualTrigger","typeVersion":1,"position":[-48,0],"id":"ce4a2323-9bce-466a-b95e-47de9581f4d0","name":"When clicking ‘Execute workflow’"},{"parameters":{"options":{}},"type":"n8n-nodes-base.extractFromFile","typeVersion":1.2,"position":[384,0],"id":"218a9e17-8653-4891-a5ad-9a5637af6047","name":"Extract from File"},{"parameters":{"fileSelector":"/files/groww_mutual_fund_reviews_clustered.csv","options":{}},"type":"n8n-nodes-base.readWriteFile","typeVersion":1.1,"position":[192,0],"id":"984a2eb2-f407-4e2c-8148-04155ceccf9e","name":"Read/Write Files from Disk"},{"parameters":{"jsCode":"return $input.all().filter(item =>\n  String(item.json.analysis_included).trim().toLowerCase() === 'true'\n);"},"type":"n8n-nodes-base.code","typeVersion":2,"position":[640,0],"id":"6ebd0174-4194-4fcf-8370-b99eeaff2c3c","name":"Code in JavaScript"},{"parameters":{"jsCode":"const reviews = $input.all();\n\nconst groups = {};\n\nfor (const item of reviews) {\n  const theme = item.json.consolidated_theme || 'Other';\n\n  if (!groups[theme]) {\n    groups[theme] = {\n      theme,\n      count: 0,\n      examples: []\n    };\n  }\n\n  groups[theme].count++;\n\n  const reviewText = item.json.review_text || '';\n\n  if (reviewText && groups[theme].examples.length < 2) {\n    groups[theme].examples.push({\n      date: item.json.date,\n      rating: item.json.rating,\n      quote: reviewText\n    });\n  }\n}\n\nreturn Object.values(groups).map(group => ({\n  json: group\n}));"},"type":"n8n-nodes-base.code","typeVersion":2,"position":[864,0],"id":"ff90468e-0dbe-4fc7-adb6-668718067e40","name":"Code in JavaScript1"},{"parameters":{"jsCode":"\nconst themes = $input.all().map(item => item.json);\n\nconst totalReviews = themes.reduce(\n  (sum, item) => sum + Number(item.count || 0), 0\n);\n\nconst topThemes = [...themes]\n  .sort((a, b) => Number(b.count) - Number(a.count))\n  .slice(0, 3);\n\n// Extract genuine customer quotes\nconst quotes = topThemes\n  .flatMap(theme =>\n    (theme.examples || []).map(example => ({\n      date: example.date,\n      rating: example.rating,\n      quote: example.quote,\n      theme: theme.theme\n    }))\n  )\n  .filter(item => item.quote)\n  .slice(0, 3);\n\n// Build weekly product pulse\nconst pulse = [\n  \"WEEKLY PRODUCT PULSE — GROWW MUTUAL FUNDS\",\n  \"\",\n  `Review sample: ${totalReviews} selected reviews`,\n  \"\",\n  \"TOP 3 THEMES\",\n  ...topThemes.map((item, index) =>\n    `${index + 1}. ${item.theme}: ${item.count} reviews`\n  ),\n  \"\",\n  \"CUSTOMER VOICE — CUSTOMER REVIEW QUOTES\",\n  ...quotes.map((item, index) =>\n    `${index + 1}. (${item.date}, ${item.rating}/5): \"${item.quote.slice(0, 100)}${item.quote.length > 100 ? \"...\" : \"\"}\"`\n  ),\n  \"\",\n  \"KEY OBSERVATION\",\n  \"The review sample highlights recurring concerns around SIP reliability, redemption servicing and investment-data visibility.\",\n  \"\",\n  \"PRODUCT ACTION IDEAS\",\n  \"1. Investigate SIP payment failures and improve retry status communication.\",\n  \"2. Review NAV and portfolio-value display consistency.\",\n  \"3. Improve redemption tracking and customer support updates.\",\n  \"\",\n  \"FEE TRANSPARENCY\",\n  \"Four selected reviews raise fee or expense-ratio transparency concerns, including requests for clearer TER and statutory-charge disclosure, missing ratio information, and allegations involving MF Prime. These are customer-reported concerns, not verified fee errors.\"\n].join(\"\\n\");\n\nreturn [{\n  json: {\n    total_reviews: totalReviews,\n    weekly_pulse: pulse,\n    word_count: pulse.trim().split(/\\s+/).length,\n    weekly_pulse_within_limit: pulse.trim().split(/\\s+/).length <= 250,\n    top_themes: topThemes,\n    customer_quotes: quotes\n  }\n}];\n"},"type":"n8n-nodes-base.code","typeVersion":2,"position":[1088,0],"id":"16706ffd-b195-4b1a-bc90-a0b90bed8a6c","name":"Code in JavaScript2"},{"parameters":{"assignments":{"assignments":[{"id":"71788c0f-a79c-4886-885b-407ca0967730","name":"explanation_bullets","value":"• TER means Total Expense Ratio. It represents the annualized expenses charged to a mutual fund scheme as a percentage of its assets. • TER includes Base Expense Ratio (BER), brokerage cost, transaction cost incurred for executing trades, and statutory levies (including GST). • BER is not the same as TER. BER excludes GST and applicable statutory levies and transaction costs. • SBI's TER disclosure states that statutory levies include GST on applicable BER, brokerage and transaction costs, as well as statutory taxes such as STT/CTT and stamp duty. • Direct Plans have a lower BER because distribution expenses and commission are excluded; no commission is paid from Direct Plans. Their TERs can therefore differ. • TER can change over time. Check the scheme, plan and date on SBI Mutual Fund's official TER disclosure. TER is an annualized scheme expense, not a separate bill to pay manually.  Official sources: https://www.sbimf.com/total-expense-ratio https://www.sbimf.com/docs/default-source/sif-forms/notice-cum-addendum-for-change-in-regulatory-framework-for-total-expense-ratio-%28ter%29-charged-to-the-mutual-fund-schemes_cc.pdf  Last checked: 3 December 2026","type":"string"}]},"includeOtherFields":true,"options":{}},"type":"n8n-nodes-base.set","typeVersion":3.5,"position":[1312,0],"id":"955cad30-b36d-4b1b-83a1-92831a93d7d0","name":"Edit Fields"},{"parameters":{"conditions":{"options":{"caseSensitive":true,"leftValue":"","typeValidation":"strict","version":4},"conditions":[{"id":"551ae668-d7ee-42a7-a8fd-e1d7241a4c7f","leftValue":"={{ $json[\"Approval decision\"] }}","rightValue":"Approve","operator":{"type":"string","operation":"equals","name":"filter.operator.equals"}}],"combinator":"and"},"options":{}},"type":"n8n-nodes-base.if","typeVersion":2.4,"position":[1760,0],"id":"24ac8fb2-e945-40ed-b614-52871b5cd1c7","name":"If1"},{"parameters":{"endpointUrl":"https://YOUR_N8N_HOST/mcp/YOUR_MCP_ENDPOINT_ID","tool":{"__rl":true,"value":"Call_Groww_SBI_Approved_Feedback_Action_","mode":"list","cachedResultName":"Call_Groww_SBI_Approved_Feedback_Action_"},"parameters":{"mappingMode":"defineBelow","value":{"input":"={{ JSON.stringify({ ...$('Edit Fields').item.json, ...$json }) }}"},"matchingColumns":["input"],"schema":[{"id":"input","displayName":"input","defaultMatch":false,"required":false,"display":true,"type":"string","removed":false}],"attemptToConvertTypes":false,"convertFieldsToString":false},"options":{}},"type":"@n8n/n8n-nodes-langchain.mcpClient","typeVersion":1.1,"position":[2000,-128],"id":"690a4658-f1cf-4db7-b9dd-7062570c2ccf","name":"MCP Client"},{"parameters":{"resume":"form","formTitle":"Groww Mutual Fund Weekly Pulse — Approval","formDescription":"Review the weekly Groww mutual fund feedback pulse and SBI fee clarification. Approve to create the Gmail draft, or Reject to stop the action. No email will be sent automatically.","formFields":{"values":[{"fieldLabel":"Approval decision","fieldType":"dropdown","fieldOptions":{"values":[{"option":"Approve"},{"option":"Reject"}]},"requiredField":true}]},"options":{}},"type":"n8n-nodes-base.wait","typeVersion":1.2,"position":[1536,0],"id":"b7e4c25f-1d52-4dcc-99f8-373aeee9e245","name":"Wait"}],"pinData":{},"connections":{"When clicking ‘Execute workflow’":{"main":[[{"node":"Read/Write Files from Disk","type":"main","index":0}]]},"Extract from File":{"main":[[{"node":"Code in JavaScript","type":"main","index":0}]]},"Read/Write Files from Disk":{"main":[[{"node":"Extract from File","type":"main","index":0}]]},"Code in JavaScript":{"main":[[{"node":"Code in JavaScript1","type":"main","index":0}]]},"Code in JavaScript1":{"main":[[{"node":"Code in JavaScript2","type":"main","index":0}]]},"Code in JavaScript2":{"main":[[{"node":"Edit Fields","type":"main","index":0}]]},"Edit Fields":{"main":[[{"node":"Wait","type":"main","index":0}]]},"If1":{"main":[[{"node":"MCP Client","type":"main","index":0}]]},"Wait":{"main":[[{"node":"If1","type":"main","index":0}]]}},"active":false,"settings":{"executionOrder":"v1","binaryMode":"separate","availableInMCP":true},"versionId":"58820330-b281-457a-9bca-15c0eed79ed8","nodeGroups":[],"tags":[]}
+{
+  "name": "Groww SBI Mutual Fund Feedback Pulse",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        0
+      ],
+      "id": "ce4a2323-9bce-466a-b95e-47de9581f4d0",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        384,
+        0
+      ],
+      "id": "218a9e17-8653-4891-a5ad-9a5637af6047",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/files/groww_mutual_fund_reviews_clustered.csv",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        192,
+        0
+      ],
+      "id": "984a2eb2-f407-4e2c-8148-04155ceccf9e",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().filter(item =>\n  String(item.json.analysis_included).trim().toLowerCase() === 'true'\n);"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        0
+      ],
+      "id": "6ebd0174-4194-4fcf-8370-b99eeaff2c3c",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "jsCode": "const reviews = $input.all();\n\nconst groups = {};\n\nfor (const item of reviews) {\n  const theme = item.json.consolidated_theme || 'Other';\n\n  if (!groups[theme]) {\n    groups[theme] = {\n      theme,\n      count: 0,\n      examples: []\n    };\n  }\n\n  groups[theme].count++;\n\n  const reviewText = item.json.review_text || '';\n\n  if (reviewText && groups[theme].examples.length < 2) {\n    groups[theme].examples.push({\n      date: item.json.date,\n      rating: item.json.rating,\n      quote: reviewText\n    });\n  }\n}\n\nreturn Object.values(groups).map(group => ({\n  json: group\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        864,
+        0
+      ],
+      "id": "ff90468e-0dbe-4fc7-adb6-668718067e40",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst themes = $input.all().map(item => item.json);\n\nconst totalReviews = themes.reduce(\n  (sum, item) => sum + Number(item.count || 0), 0\n);\n\nconst topThemes = [...themes]\n  .sort((a, b) => Number(b.count) - Number(a.count))\n  .slice(0, 3);\n\n// Extract genuine customer quotes\nconst quotes = topThemes\n  .flatMap(theme =>\n    (theme.examples || []).map(example => ({\n      date: example.date,\n      rating: example.rating,\n      quote: example.quote,\n      theme: theme.theme\n    }))\n  )\n  .filter(item => item.quote)\n  .slice(0, 3);\n\n// Build weekly product pulse\nconst pulse = [\n  \"WEEKLY PRODUCT PULSE — GROWW MUTUAL FUNDS\",\n  \"\",\n  `Review sample: ${totalReviews} selected reviews`,\n  \"\",\n  \"TOP 3 THEMES\",\n  ...topThemes.map((item, index) =>\n    `${index + 1}. ${item.theme}: ${item.count} reviews`\n  ),\n  \"\",\n  \"CUSTOMER VOICE — CUSTOMER REVIEW QUOTES\",\n  ...quotes.map((item, index) =>\n    `${index + 1}. (${item.date}, ${item.rating}/5): \"${item.quote.slice(0, 100)}${item.quote.length > 100 ? \"...\" : \"\"}\"`\n  ),\n  \"\",\n  \"KEY OBSERVATION\",\n  \"The review sample highlights recurring concerns around SIP reliability, redemption servicing and investment-data visibility.\",\n  \"\",\n  \"PRODUCT ACTION IDEAS\",\n  \"1. Investigate SIP payment failures and improve retry status communication.\",\n  \"2. Review NAV and portfolio-value display consistency.\",\n  \"3. Improve redemption tracking and customer support updates.\",\n  \"\",\n  \"FEE TRANSPARENCY\",\n  \"Four selected reviews raise fee or expense-ratio transparency concerns, including requests for clearer TER and statutory-charge disclosure, missing ratio information, and allegations involving MF Prime. These are customer-reported concerns, not verified fee errors.\"\n].join(\"\\n\");\n\nreturn [{\n  json: {\n    total_reviews: totalReviews,\n    weekly_pulse: pulse,\n    word_count: pulse.trim().split(/\\s+/).length,\n    weekly_pulse_within_limit: pulse.trim().split(/\\s+/).length <= 250,\n    top_themes: topThemes,\n    customer_quotes: quotes\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1088,
+        0
+      ],
+      "id": "16706ffd-b195-4b1a-bc90-a0b90bed8a6c",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "71788c0f-a79c-4886-885b-407ca0967730",
+              "name": "explanation_bullets",
+              "value": "• TER means Total Expense Ratio. It represents the annualized expenses charged to a mutual fund scheme as a percentage of its assets. • TER includes Base Expense Ratio (BER), brokerage cost, transaction cost incurred for executing trades, and statutory levies (including GST). • BER is not the same as TER. BER excludes GST and applicable statutory levies and transaction costs. • SBI's TER disclosure states that statutory levies include GST on applicable BER, brokerage and transaction costs, as well as statutory taxes such as STT/CTT and stamp duty. • Direct Plans have a lower BER because distribution expenses and commission are excluded; no commission is paid from Direct Plans. Their TERs can therefore differ. • TER can change over time. Check the scheme, plan and date on SBI Mutual Fund's official TER disclosure. TER is an annualized scheme expense, not a separate bill to pay manually.  Official sources: https://www.sbimf.com/total-expense-ratio https://www.sbimf.com/docs/default-source/sif-forms/notice-cum-addendum-for-change-in-regulatory-framework-for-total-expense-ratio-%28ter%29-charged-to-the-mutual-fund-schemes_cc.pdf  Last checked: 3 December 2026",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1312,
+        0
+      ],
+      "id": "955cad30-b36d-4b1b-83a1-92831a93d7d0",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "551ae668-d7ee-42a7-a8fd-e1d7241a4c7f",
+              "leftValue": "={{ $json[\"Approval decision\"] }}",
+              "rightValue": "Approve",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1760,
+        0
+      ],
+      "id": "24ac8fb2-e945-40ed-b614-52871b5cd1c7",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://YOUR_N8N_HOST/mcp/YOUR_MCP_ENDPOINT_ID",
+        "tool": {
+          "__rl": true,
+          "value": "Call_Groww_SBI_Approved_Feedback_Action_",
+          "mode": "list",
+          "cachedResultName": "Call_Groww_SBI_Approved_Feedback_Action_"
+        },
+        "parameters": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "input": "={{ JSON.stringify({ ...$('Edit Fields').item.json, ...$json }) }}"
+          },
+          "matchingColumns": [
+            "input"
+          ],
+          "schema": [
+            {
+              "id": "input",
+              "displayName": "input",
+              "defaultMatch": false,
+              "required": false,
+              "display": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1.1,
+      "position": [
+        2000,
+        -128
+      ],
+      "id": "690a4658-f1cf-4db7-b9dd-7062570c2ccf",
+      "name": "MCP Client"
+    },
+    {
+      "parameters": {
+        "resume": "form",
+        "formTitle": "Groww Mutual Fund Weekly Pulse — Approval",
+        "formDescription": "Review the weekly Groww mutual fund feedback pulse and SBI fee clarification. Approve to create the Gmail draft, or Reject to stop the action. No email will be sent automatically.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Approval decision",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Approve"
+                  },
+                  {
+                    "option": "Reject"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.2,
+      "position": [
+        1536,
+        0
+      ],
+      "id": "b7e4c25f-1d52-4dcc-99f8-373aeee9e245",
+      "name": "Wait"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "MCP Client",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "58820330-b281-457a-9bca-15c0eed79ed8",
+  "nodeGroups": [],
+  "tags": []
+}
