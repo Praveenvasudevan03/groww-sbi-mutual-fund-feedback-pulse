@@ -138,7 +138,7 @@
     },
     {
       "parameters": {
-        "endpointUrl": "http://host.docker.internal:5678/mcp/cf781720-ad7d-42e6-a3a2-417761b88a4b",
+        "endpointUrl": "[INTERNAL MCP ENDPOINT REDACTED]",
         "tool": {
           "__rl": true,
           "value": "Call_Groww_SBI_Approved_Feedback_Action_",
