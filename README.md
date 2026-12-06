@@ -140,15 +140,25 @@ npm run dev
 - [x] Weekly product pulse generated within the 250-word limit
 - [x] Customer-facing TER explanation prepared
 - [x] Gmail draft action executed (draft only)
-- [ ] Verify Google Docs content is appended as intended
-- [ ] Export and add sanitised n8n workflow JSON files
-- [ ] Add anonymised sample review CSV
-- [ ] Add 4–6 source references and source register
-- [ ] Add screenshots and short demo link
-- [ ] Complete public-repository privacy and secret scan
+- [x] Google Docs destination configured; report content is available in the linked document (confirm the latest append in the live document before final submission)
+- [x] Sanitised n8n workflow JSON exports included in `workflows/`
+- [x] Review CSV sample and screened dataset included in `data/`
+- [x] Source list and official-source register included in `sources/`
+- [x] Gmail draft created (draft only; not sent)
+- [ ] Add execution and destination screenshots to the repository's `evidence/` folder
+- [ ] Add a short demo recording only if the deployed prototype link is not accepted as the working prototype
+- [ ] Complete a final public-repository privacy and secret scan
+
+## Live links and evidence
+
+- **Vercel stakeholder prototype:** https://sbi-feedback-pulse.vercel.app/
+- **Google Docs output:** https://docs.google.com/document/d/1xAjPiOTBnbHs_8j_GAhtpZdmV4hHp0eAxmHDpyQzv9o/edit
+- **GitHub repository:** https://github.com/Praveenvasudevan03/groww-sbi-mutual-fund-feedback-pulse
+
+The supplied n8n execution screenshot shows a completed manual run through the MCP Client node. The supplied Gmail PDF shows the generated message in Draft status. The Vercel deployment URL is provided as the stakeholder-facing prototype; verify the Run workflow action against the production parent n8n Webhook before describing that integration as end-to-end tested.
 
 The public repository is the shareable project package; it does not provide a live hosted n8n editor.
 
 ## Sources
 
-Add the exact official SBI Mutual Fund and other reference URLs used for the TER explanation to the `sources/` directory. Do not rely on this README for current TER values; use the applicable scheme disclosure.
+The source list and official-source register are in `sources/`. The customer-facing TER explanation links to SBI Mutual Fund's TER disclosure and TER framework notice. Check the applicable scheme, plan and date on the current official disclosure; TER values can change.
