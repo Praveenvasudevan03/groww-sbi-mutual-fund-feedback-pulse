@@ -1,0 +1,74 @@
+{
+  "name": "Groww SBI Feedback MCP Server",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "cf781720-ad7d-42e6-a3a2-417761b88a4b"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "155b0704-b4e7-4eb5-84f8-b9c797518823",
+      "name": "MCP Server Trigger",
+      "webhookId": "cf781720-ad7d-42e6-a3a2-417761b88a4b"
+    },
+    {
+      "parameters": {
+        "description": "Create a Gmail draft containing the reviewed Groww mutual fund weekly product pulse and neutral SBI Mutual Fund fee clarification. This action must only be called after explicit human approval. Never send the email.",
+        "workflowId": {
+          "__rl": true,
+          "value": "86doyA7MUDkZ9N9O",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/86doyA7MUDkZ9N9O",
+          "cachedResultName": "Groww SBI Approved Feedback Action"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        96,
+        208
+      ],
+      "id": "2893efe5-8760-4150-93aa-dcef834ca0c8",
+      "name": "Call 'Groww SBI Approved Feedback Action'"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Call 'Groww SBI Approved Feedback Action'": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "5f7743c7-204f-4c4c-9f55-53bee853e999",
+  "meta": {
+    "instanceId": "37053393dbef4a4beee88bdf7cbe34f8146fc9c85c0cfcc26019deabbd32e21c"
+  },
+  "nodeGroups": [],
+  "id": "tHhwEnjWPyjdsV9U",
+  "tags": []
+}
