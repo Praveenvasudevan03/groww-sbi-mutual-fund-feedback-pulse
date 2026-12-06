@@ -54,22 +54,6 @@
     },
     {
       "parameters": {
-        "httpMethod": "POST",
-        "path": "94de8f4a-00e1-4248-b010-e3b43ea66f09",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.webhook",
-      "typeVersion": 2.2,
-      "position": [
-        16,
-        272
-      ],
-      "id": "743b49f0-a4c6-43b4-83e1-de05b329fdcb",
-      "name": "Webhook",
-      "webhookId": "94de8f4a-00e1-4248-b010-e3b43ea66f09"
-    },
-    {
-      "parameters": {
         "url": "https://gmail.googleapis.com/gmail/v1/users/me/drafts",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "gmailOAuth2",
@@ -174,17 +158,6 @@
           },
           {
             "node": "Get a document",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Webhook": {
-      "main": [
-        [
-          {
-            "node": "Code in JavaScript",
             "type": "main",
             "index": 0
           }
