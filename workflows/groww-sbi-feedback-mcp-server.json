@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "path": "cf781720-ad7d-42e6-a3a2-417761b88a4b"
+        "path": "[MCP TRIGGER PATH REDACTED]"
       },
       "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
       "typeVersion": 2.1,
