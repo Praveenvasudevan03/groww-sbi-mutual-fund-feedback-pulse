@@ -130,7 +130,7 @@ MCP client -> MCP server -> approved child workflow
                                       (not sent)
 ```
 
-The parent workflow retains a Manual Trigger for n8n testing. Its Webhook is the intended external entry point for the deployed dashboard. The child workflow is a separate approved-action workflow; its Webhook is not the entry point for the complete feedback analysis process. The MCP Server Trigger exposes the approved action to the parent workflow's MCP Client.
+The parent workflow retains a Manual Trigger for n8n testing. Its Webhook is the intended external entry point for the deployed dashboard. The child workflow is a separate approved-action workflow and is invoked by the parent after approval. The public child-workflow export intentionally omits its standalone Webhook trigger. The MCP Server Trigger exposes the approved action to the parent workflow's MCP Client.
 
 ### Human approval and action gating
 
@@ -191,7 +191,7 @@ The screenshots document the workflow structure and output destinations. The liv
 ## 10. How to run and validate
 
 1. Import the three JSON exports from `workflows/` into an n8n workspace.
-2. Review each node and reconnect your own credentials for the required services. The exports are sanitised and do not include working credentials.
+2. Review each node and reconnect your own credentials for the required services. The exports are sanitised and do not include working credentials. The public child-workflow export omits its standalone Webhook trigger, and the parent export redacts its internal MCP endpoint. These repository changes do not alter or deactivate nodes in the live n8n workspace.
 3. Provide the review CSV in the location expected by the parent workflow's file-reading step, or update that node to point to your own input file.
 4. Configure the Google Docs destination and Gmail account in the child workflow.
 5. Configure the MCP Server Trigger and the parent workflow's MCP Client to use the matching MCP endpoint and tool configuration.
