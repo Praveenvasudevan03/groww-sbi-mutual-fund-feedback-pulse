@@ -21,8 +21,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        224,
-        0
+        272,
+        16
       ],
       "id": "7c7ecc8c-11ac-493e-9960-c966384969e6",
       "name": "Code in JavaScript"
@@ -31,33 +31,42 @@
       "parameters": {
         "resource": "draft",
         "subject": "Weekly Product Pulse + Customer Clarification — Groww Mutual Funds",
-        "message": "={{\n  $('Code in JavaScript').first().json.weekly_pulse\n  + '\\n\\nFEE EXPLANATION\\n\\n'\n  + $('Code in JavaScript').first().json.explanation_bullets\n}}",
+        "emailType": "html",
+        "message": "={{\n(() => {\n  const data = $('Code in JavaScript').first().json;\n\n  const esc = value => String(value ?? '').replace(/[&<>\"']/g, c => ({\n    '&': '&amp;',\n    '<': '&lt;',\n    '>': '&gt;',\n    '\"': '&quot;',\n    \"'\": '&#39;'\n  }[c]));\n\n  const pulse = esc(data.weekly_pulse).replace(/\\n/g, '<br>');\n\n  const bullets = Array.isArray(data.explanation_bullets)\n    ? '<ul style=\"padding-left:22px;margin:10px 0;\">' +\n      data.explanation_bullets.map(x =>\n        `<li style=\"margin-bottom:8px;\">${esc(x)}</li>`\n      ).join('') +\n      '</ul>'\n    : esc(data.explanation_bullets).replace(/\\n/g, '<br>');\n\n  return `\n  <div style=\"font-family:Arial,Helvetica,sans-serif;color:#26352f;max-width:680px;margin:0 auto;text-align:left;line-height:1.6;\">\n\n    <div style=\"background:#00B386;padding:28px 30px;color:#ffffff;text-align:left;\">\n\n      <div style=\"margin-bottom:22px;\">\n        <img\n          src=\"https://raw.githubusercontent.com/Praveenvasudevan03/groww-sbi-mutual-fund-feedback-pulse/main/assets/groww-logo.webp\"\n          alt=\"Groww\"\n          width=\"150\"\n          style=\"display:block;width:150px;height:auto;border:0;\"\n        >\n      </div>\n\n      <h1 style=\"font-family:Arial,sans-serif;font-size:26px;line-height:1.25;font-weight:700;color:#ffffff;margin:0 0 12px;text-align:left;\">\n        Mutual Fund Customer Insights\n      </h1>\n\n      <h2 style=\"font-family:Arial,sans-serif;font-size:18px;line-height:1.4;font-weight:700;color:#ffffff;margin:0;text-align:left;\">\n        Weekly Product Pulse &amp; Customer Fee Clarification\n      </h2>\n\n    </div>\n\n    <div style=\"padding:28px 30px;border:1px solid #e2eee8;text-align:left;\">\n\n      <h2 style=\"font-family:Arial,sans-serif;font-size:20px;font-weight:700;color:#008f6b;margin:0 0 16px;text-align:left;\">\n        Weekly Product Pulse\n      </h2>\n\n      <div style=\"font-size:14px;color:#26352f;text-align:left;\">\n        ${pulse}\n      </div>\n\n      <hr style=\"border:0;border-top:1px solid #dce9e2;margin:26px 0;\">\n\n      <h2 style=\"font-family:Arial,sans-serif;font-size:20px;font-weight:700;color:#008f6b;margin:0 0 16px;text-align:left;\">\n        Customer Fee Explanation\n      </h2>\n\n      <div style=\"font-size:14px;color:#26352f;text-align:left;\">\n        ${bullets}\n      </div>\n\n    </div>\n\n    <div style=\"background:#f1faf6;padding:18px 30px;font-family:Arial,sans-serif;font-size:12px;color:#60756a;text-align:left;\">\n      Customer comments are reported experiences and are not independently verified findings.\n      <br><br>\n      Groww Mutual Funds | Customer Insights\n    </div>\n\n  </div>`;\n})()\n}}",
         "options": {}
       },
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        816,
-        208
+        576,
+        16
       ],
       "id": "794e59b2-fe23-4c47-bf87-e17b5d00884b",
       "name": "Create a draft",
-      "retryOnFail": true
+      "webhookId": "6dc09888-990c-4408-9ad8-6dfbc6b48a54",
+      "retryOnFail": true,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "USLWc48Ad76BNjv2",
+          "name": "Gmail account"
+        }
+      }
     },
     {
       "parameters": {
         "httpMethod": "POST",
-        "path": "REPLACE_WITH_YOUR_WEBHOOK_PATH",
+        "path": "94de8f4a-00e1-4248-b010-e3b43ea66f09",
         "options": {}
       },
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.2,
       "position": [
-        224,
-        192
+        16,
+        272
       ],
       "id": "743b49f0-a4c6-43b4-83e1-de05b329fdcb",
-      "name": "Webhook"
+      "name": "Webhook",
+      "webhookId": "94de8f4a-00e1-4248-b010-e3b43ea66f09"
     },
     {
       "parameters": {
@@ -73,49 +82,73 @@
         -224
       ],
       "id": "7f9478e7-d11b-46f9-90b6-ad42433802b1",
-      "name": "HTTP Request"
-    },
-    {
-      "parameters": {
-        "operation": "update",
-        "documentURL": "YOUR_GOOGLE_DOC_ID",
-        "actionsUi": {
-          "actionFields": [
-            {
-              "action": "insert",
-              "text": "={{\n  $('Code in JavaScript').first().json.weekly_pulse\n  + '\\n\\nFEE EXPLANATION\\n\\n'\n  + $('Code in JavaScript').first().json.explanation_bullets\n}}"
-            }
-          ]
+      "name": "HTTP Request",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "USLWc48Ad76BNjv2",
+          "name": "Gmail account"
         }
-      },
-      "type": "n8n-nodes-base.googleDocs",
-      "typeVersion": 2,
-      "position": [
-        816,
-        0
-      ],
-      "id": "955caeb0-b36f-4bf6-9fc5-1313e048d53e",
-      "name": "Update a document"
+      }
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "https://docs.googleapis.com/v1/documents/YOUR_GOOGLE_DOC_ID:batchUpdate",
+        "url": "https://docs.googleapis.com/v1/documents/1xAjPiOTBnbHs_8j_GAhtpZdmV4hHp0eAxmHDpyQzv9o:batchUpdate",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "googleDocsOAuth2Api",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "=={{\n  {\n    requests: [\n      {\n        insertText: {\n          endOfSegmentLocation: {},\n          text: JSON.stringify({\n            date: new Date().toISOString().slice(0, 10),\n            top_themes: $json.top_themes,\n            weekly_pulse: $json.weekly_pulse,\n            identified_fee_issue: $json.identified_fee_issue || \"Fee and expense-ratio transparency\",\n            explanation_bullets: $json.explanation_bullets,\n            source_links: [\n              \"https://www.sbimf.com/total-expense-ratio\",\n              \"https://www.sbimf.com/offer-document-sid-kim\"\n            ]\n          }, null, 2) + \"\\n\\n\"\n        }\n      }\n    ]\n  }\n}}",
+        "jsonBody": "={{ { requests: $json.requests } }}",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        832,
-        -208
+        1008,
+        304
       ],
       "id": "eef27fed-4893-45d8-bb40-791983507ae5",
-      "name": "HTTP Request1"
+      "name": "HTTP Request1",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "IYXC7hzbwI0xi7BV",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const source = $('Code in JavaScript').first().json;\nconst doc = $input.first().json;\n\nconst documentId = doc.documentId;\nconst bodyContent = doc.body?.content;\n\nif (!documentId || !Array.isArray(bodyContent)) {\n  throw new Error('Get a document must return full document structure. Keep Simplify OFF.');\n}\n\nconst lastElement = bodyContent[bodyContent.length - 1];\nconst endIndex = lastElement?.endIndex;\n\nif (typeof endIndex !== 'number' || endIndex < 1) {\n  throw new Error('Could not determine Google Doc ending index.');\n}\n\n// ---------------------------------------------------------------------------\n// Design tokens\n// ---------------------------------------------------------------------------\nconst rgb = (r, g, b) => ({ red: r / 255, green: g / 255, blue: b / 255 });\n\nconst GREEN = rgb(0, 179, 134);   // Groww green  #00B386\nconst DARK = rgb(32, 33, 36);     // body text    #202124\nconst GREY = rgb(95, 99, 104);    // secondary    #5F6368\nconst RULE = rgb(218, 220, 224);  // divider line #DADCE0\n\nconst FONT = 'Arial';\nconst LOGO_URL =\n  'https://raw.githubusercontent.com/Praveenvasudevan03/groww-sbi-mutual-fund-feedback-pulse/main/assets/groww-logo.webp';\n// Note: the Docs API officially supports PNG / JPEG / GIF. If the WEBP ever\n// fails, host a PNG version and swap the URL above.\n// Logo size taken from Google Docs: 3.86 cm x 2.95 cm (1 cm = 28.3465 pt)\nconst LOGO_WIDTH_PT = 109.4;  // 3.86 cm\nconst LOGO_HEIGHT_PT = 83.6;  // 2.95 cm\n\n// ---------------------------------------------------------------------------\n// Text helpers\n// ---------------------------------------------------------------------------\nfunction toText(value) {\n  if (value == null) return '';\n  if (typeof value === 'string') return value;\n  if (typeof value !== 'object') return String(value);\n\n  if (Array.isArray(value)) {\n    return value\n      .map((v, i) => (typeof v === 'string' ? `${i + 1}. ${v}` : `${i + 1}. ${toText(v)}`))\n      .join('\\n');\n  }\n\n  return Object.entries(value)\n    .map(([key, val]) => `${key}: ${toText(val)}`)\n    .join('\\n');\n}\n\n// Fixes straight quotes AND wrong-direction curly quotes (e.g. “something“).\nfunction smartQuotes(s) {\n  return s\n    .replace(/[“”„‟]/g, '\"')\n    .replace(/[‘’]/g, \"'\")\n    .replace(/(^|[\\s(\\[—–-])\"/g, '$1“')\n    .replace(/\"/g, '”')\n    .replace(/(^|[\\s(\\[—–-])'/g, '$1‘')\n    .replace(/'/g, '’');\n}\n\nfunction cleanSection(value) {\n  return smartQuotes(\n    toText(value)\n      .replace(/\\r/g, '')\n      .replace(/WEEKLY PRODUCT PULSE\\s*[—–-]\\s*GROWW MUTUAL FUNDS/gi, '')\n      .replace(/^\\s*TOP 3 THEMES\\s*$/gim, '')\n      .replace(/REVIEW SAMPLE:\\s*27 SELECTED REVIEWS/gi, '')\n  ).trim();\n}\n\nfunction headingOf(line) {\n  const l = line.trim();\n  if (/^top 3 themes:?$/i.test(l)) return 'Top 3 Themes';\n  if (/^customer voice(\\s*[—–-]\\s*customer review quotes)?:?$/i.test(l)) return 'Customer Voice';\n  if (/^customer review quotes:?$/i.test(l)) return 'Customer Voice';\n  if (/^key observations?:?$/i.test(l)) return 'Key Observation';\n  if (/^customer fee clarification:?$/i.test(l)) return 'Customer Fee Clarification';\n  return null;\n}\n\n// Turns raw text into typed blocks: h1 / num / bul / body\nfunction parseBlocks(text) {\n  const out = [];\n  for (const raw of text.split('\\n')) {\n    const line = raw.trim();\n    if (!line) continue;\n\n    const h = headingOf(line);\n    if (h) {\n      out.push({ type: 'h1', text: h });\n      continue;\n    }\n\n    let m;\n    if ((m = line.match(/^\\d+[.)]\\s+(.*)$/))) {\n      out.push({ type: 'num', text: m[1] });\n    } else if ((m = line.match(/^[•▪●*-]\\s+(.*)$/))) {\n      out.push({ type: 'bul', text: m[1] });\n    } else {\n      out.push({ type: 'body', text: line });\n    }\n  }\n  return out;\n}\n\nfunction linkLabel(url) {\n  if (/\\.pdf(\\?|$)/i.test(url)) return 'SBI Mutual Fund notice on TER regulatory framework (PDF)';\n  if (/total-expense-ratio/i.test(url)) return 'SBI Mutual Fund – Total Expense Ratio';\n  return url.replace(/^https?:\\/\\/(www\\.)?/i, '').split('/')[0];\n}\n\n// ---------------------------------------------------------------------------\n// Build the document structure (paragraph list)\n// ---------------------------------------------------------------------------\nconst title = 'Mutual Fund Customer Insights';\nconst subtitle = 'Weekly Product Pulse & Customer Fee Clarification';\nconst sample = 'Review sample: 27 selected reviews';\n\nconst paras = []; // { type, text, links? }\nconst add = (type, text, extra = {}) => paras.push({ type, text, ...extra });\n\nadd('title', title);\nadd('subtitle', subtitle);\nadd('caption', sample);\n\n// --- Section 1 (+ any Customer Voice / Key Observation found inside it)\nconst pulseBlocks = parseBlocks(cleanSection(source.weekly_pulse));\nadd('h1', 'Top 3 Themes');\nfor (const b of pulseBlocks) add(b.type, b.text);\n\n// --- Optional separate customer voice field\nif (source.customer_voice && !pulseBlocks.some(b => b.type === 'h1' && b.text === 'Customer Voice')) {\n  add('h1', 'Customer Voice');\n  for (const b of parseBlocks(cleanSection(source.customer_voice))) {\n    if (b.type !== 'h1') add(b.type, b.text);\n  }\n}\n\n// --- Customer fee clarification\nlet feesRaw = source.explanation_bullets;\nif (Array.isArray(feesRaw)) {\n  feesRaw = feesRaw.map(v => '• ' + (typeof v === 'string' ? v : toText(v))).join('\\n');\n}\nlet feesText = cleanSection(feesRaw).replace(/\\s*•\\s*/g, '\\n• ');\n\nconst lastCheckedMatch = feesText.match(/last checked:\\s*([^\\n]+)/i);\nconst lastChecked = lastCheckedMatch ? lastCheckedMatch[1].trim() : null;\nif (lastCheckedMatch) feesText = feesText.replace(lastCheckedMatch[0], '');\n\nconst sourcesIdx = feesText.search(/official sources?:?/i);\nconst mainFees = sourcesIdx >= 0 ? feesText.slice(0, sourcesIdx) : feesText;\nconst sourcesPart = sourcesIdx >= 0 ? feesText.slice(sourcesIdx) : '';\n\nadd('h1', 'Customer Fee Clarification');\nfor (const b of parseBlocks(mainFees)) {\n  if (b.type !== 'h1') add(b.type, b.text);\n}\n\nconst urls = (sourcesPart.match(/https?:\\/\\/[^\\s]+/g) || []).map(u => u.replace(/[).,;]+$/, ''));\nif (urls.length) {\n  add('label', 'Official sources');\n  for (const url of urls) {\n    const label = linkLabel(url);\n    add('bul', label, { links: [{ start: 0, end: label.length, url }] });\n  }\n}\nif (lastChecked) add('note', `Last checked: ${lastChecked}`);\n\n// ---------------------------------------------------------------------------\n// Compute exact indexes\n// Layout inserted at insertIndex:  [logo paragraph \"\\n\"] + paragraphs, each + \"\\n\"\n// ---------------------------------------------------------------------------\nconst isEmptyDocument =\n  bodyContent.length === 1 &&\n  bodyContent[0].paragraph?.elements?.every(el => !el.textRun?.content?.trim());\n\nconst insertIndex = endIndex - 1;\nconst logoStart = insertIndex;\nconst reportStart = insertIndex + 1; // after the logo paragraph's newline\n\nlet cursor = reportStart;\nfor (const p of paras) {\n  p.start = cursor;\n  p.end = cursor + p.text.length + 1; // includes the paragraph's newline\n  cursor = p.end;\n}\nconst reportEnd = cursor;\n\nconst insertedText = '\\n' + paras.map(p => p.text).join('\\n') + '\\n';\n\nconst requests = [];\n\n// 1. Insert all text first (so no later insertion shifts our indexes)\nrequests.push({\n  insertText: { location: { index: insertIndex }, text: insertedText }\n});\n\n// 2. Reset everything we just inserted to a clean baseline\nconst fullRange = { startIndex: logoStart, endIndex: reportEnd };\n\nrequests.push({ deleteParagraphBullets: { range: fullRange } });\n\nrequests.push({\n  updateParagraphStyle: {\n    range: fullRange,\n    paragraphStyle: {\n      namedStyleType: 'NORMAL_TEXT',\n      alignment: 'START',\n      lineSpacing: 115,\n      spaceAbove: { magnitude: 0, unit: 'PT' },\n      spaceBelow: { magnitude: 6, unit: 'PT' },\n      indentStart: { magnitude: 0, unit: 'PT' },\n      indentFirstLine: { magnitude: 0, unit: 'PT' },\n      keepWithNext: false,\n      keepLinesTogether: true,\n      pageBreakBefore: false\n    },\n    fields:\n      'namedStyleType,alignment,lineSpacing,spaceAbove,spaceBelow,indentStart,indentFirstLine,keepWithNext,keepLinesTogether,pageBreakBefore'\n  }\n});\n\nrequests.push({\n  updateTextStyle: {\n    range: fullRange,\n    textStyle: {\n      weightedFontFamily: { fontFamily: FONT },\n      fontSize: { magnitude: 10.5, unit: 'PT' },\n      bold: false,\n      italic: false,\n      underline: false,\n      foregroundColor: { color: { rgbColor: DARK } }\n    },\n    fields: 'weightedFontFamily,fontSize,bold,italic,underline,foregroundColor'\n  }\n});\n\n// 3. Per-paragraph styling (always whole paragraph = no partial-letter bugs)\nconst STYLES = {\n  title: {\n    ps: {\n      namedStyleType: 'TITLE',\n      spaceAbove: { magnitude: 0, unit: 'PT' },\n      spaceBelow: { magnitude: 4, unit: 'PT' },\n      keepWithNext: true\n    },\n    ts: { bold: true, fontSize: { magnitude: 24, unit: 'PT' }, foregroundColor: { color: { rgbColor: GREEN } } }\n  },\n  subtitle: {\n    ps: {\n      namedStyleType: 'SUBTITLE',\n      spaceAbove: { magnitude: 0, unit: 'PT' },\n      spaceBelow: { magnitude: 4, unit: 'PT' },\n      keepWithNext: true\n    },\n    ts: { bold: false, italic: false, fontSize: { magnitude: 13, unit: 'PT' }, foregroundColor: { color: { rgbColor: GREY } } }\n  },\n  caption: {\n    ps: {\n      spaceAbove: { magnitude: 0, unit: 'PT' },\n      spaceBelow: { magnitude: 14, unit: 'PT' },\n      borderBottom: {\n        color: { color: { rgbColor: RULE } },\n        width: { magnitude: 0.75, unit: 'PT' },\n        padding: { magnitude: 8, unit: 'PT' },\n        dashStyle: 'SOLID'\n      }\n    },\n    ts: { italic: true, fontSize: { magnitude: 9.5, unit: 'PT' }, foregroundColor: { color: { rgbColor: GREY } } }\n  },\n  h1: {\n    ps: {\n      namedStyleType: 'HEADING_1',\n      spaceAbove: { magnitude: 18, unit: 'PT' },\n      spaceBelow: { magnitude: 6, unit: 'PT' },\n      keepWithNext: true\n    },\n    ts: { bold: true, fontSize: { magnitude: 15, unit: 'PT' }, foregroundColor: { color: { rgbColor: GREEN } } }\n  },\n  label: {\n    ps: {\n      spaceAbove: { magnitude: 10, unit: 'PT' },\n      spaceBelow: { magnitude: 4, unit: 'PT' },\n      keepWithNext: true\n    },\n    ts: { bold: true, fontSize: { magnitude: 10.5, unit: 'PT' } }\n  },\n  note: {\n    ps: {\n      spaceAbove: { magnitude: 8, unit: 'PT' },\n      spaceBelow: { magnitude: 0, unit: 'PT' }\n    },\n    ts: { italic: true, fontSize: { magnitude: 9, unit: 'PT' }, foregroundColor: { color: { rgbColor: GREY } } }\n  }\n};\n\nfunction styleFields(obj) {\n  return Object.keys(obj).join(',');\n}\n\nfor (const p of paras) {\n  const s = STYLES[p.type];\n  if (!s) continue;\n  const range = { startIndex: p.start, endIndex: p.end };\n\n  if (s.ps) {\n    requests.push({\n      updateParagraphStyle: { range, paragraphStyle: s.ps, fields: styleFields(s.ps) }\n    });\n  }\n  if (s.ts) {\n    requests.push({\n      updateTextStyle: { range, textStyle: s.ts, fields: styleFields(s.ts) }\n    });\n  }\n}\n\n// 4. Real bulleted / numbered lists (one list per consecutive run)\nlet i = 0;\nconst listRuns = [];\nwhile (i < paras.length) {\n  const t = paras[i].type;\n  if (t === 'num' || t === 'bul') {\n    let j = i;\n    while (j + 1 < paras.length && paras[j + 1].type === t) j++;\n    listRuns.push({ type: t, startIndex: paras[i].start, endIndex: paras[j].end });\n    i = j + 1;\n  } else {\n    i++;\n  }\n}\n\nfor (const run of listRuns) {\n  const range = { startIndex: run.startIndex, endIndex: run.endIndex };\n\n  requests.push({\n    createParagraphBullets: {\n      range,\n      bulletPreset: run.type === 'num' ? 'NUMBERED_DECIMAL_ALPHA_ROMAN' : 'BULLET_DISC_CIRCLE_SQUARE'\n    }\n  });\n\n  // Hanging indent: wrapped lines align with the text, not the number/bullet.\n  requests.push({\n    updateParagraphStyle: {\n      range,\n      paragraphStyle: {\n        indentStart: { magnitude: 22, unit: 'PT' },\n        indentFirstLine: { magnitude: 4, unit: 'PT' },\n        spaceBelow: { magnitude: 4, unit: 'PT' }\n      },\n      fields: 'indentStart,indentFirstLine,spaceBelow'\n    }\n  });\n}\n\n// 5. Clickable links with short labels\nfor (const p of paras) {\n  for (const link of p.links || []) {\n    requests.push({\n      updateTextStyle: {\n        range: { startIndex: p.start + link.start, endIndex: p.start + link.end },\n        textStyle: {\n          link: { url: link.url },\n          underline: true,\n          foregroundColor: { color: { rgbColor: GREEN } }\n        },\n        fields: 'link,underline,foregroundColor'\n      }\n    });\n  }\n}\n\n// 6. Logo paragraph: its own page when appending to an existing document\nrequests.push({\n  updateParagraphStyle: {\n    range: { startIndex: logoStart, endIndex: logoStart + 1 },\n    paragraphStyle: {\n      alignment: 'START',\n      spaceAbove: { magnitude: 0, unit: 'PT' },\n      spaceBelow: { magnitude: 4, unit: 'PT' },\n      lineSpacing: 100,\n      keepWithNext: true,\n      pageBreakBefore: !isEmptyDocument\n    },\n    fields: 'alignment,spaceAbove,spaceBelow,lineSpacing,keepWithNext,pageBreakBefore'\n  }\n});\n\n// 7. Page margins: 1 inch on all sides\nrequests.push({\n  updateDocumentStyle: {\n    documentStyle: {\n      marginTop: { magnitude: 72, unit: 'PT' },\n      marginBottom: { magnitude: 72, unit: 'PT' },\n      marginLeft: { magnitude: 72, unit: 'PT' },\n      marginRight: { magnitude: 72, unit: 'PT' }\n    },\n    fields: 'marginTop,marginBottom,marginLeft,marginRight'\n  }\n});\n\n// 8. Insert the logo LAST so it cannot shift any index used above.\nrequests.push({\n  insertInlineImage: {\n    location: { index: logoStart },\n    uri: LOGO_URL,\n    objectSize: {\n      width: { magnitude: LOGO_WIDTH_PT, unit: 'PT' },\n      height: { magnitude: LOGO_HEIGHT_PT, unit: 'PT' }\n    }\n  }\n});\n\nreturn [{\n  json: {\n    documentId,\n    requests\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        304
+      ],
+      "id": "9d5c4fc3-7f25-40bb-9adb-98c2f7bad69b",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "documentURL": "1xAjPiOTBnbHs_8j_GAhtpZdmV4hHp0eAxmHDpyQzv9o",
+        "simple": false
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        592,
+        304
+      ],
+      "id": "955caeb0-687f-4bf6-9fc5-1313e048d53e",
+      "name": "Get a document",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "IYXC7hzbwI0xi7BV",
+          "name": "Google Docs account"
+        }
+      }
     }
   ],
   "pinData": {},
@@ -135,12 +168,12 @@
       "main": [
         [
           {
-            "node": "Update a document",
+            "node": "Create a draft",
             "type": "main",
             "index": 0
           },
           {
-            "node": "Create a draft",
+            "node": "Get a document",
             "type": "main",
             "index": 0
           }
@@ -163,19 +196,41 @@
         []
       ]
     },
-    "Update a document": {
+    "Code in JavaScript1": {
       "main": [
-        []
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a document": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },
-  "active": false,
+  "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
     "availableInMCP": true
   },
-  "versionId": "3aa0e1be-6ff9-4bf0-b8d7-5101e774dee7",
+  "versionId": "bec719ea-cedb-490c-bb5a-98df16489dd5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "37053393dbef4a4beee88bdf7cbe34f8146fc9c85c0cfcc26019deabbd32e21c"
+  },
   "nodeGroups": [],
+  "id": "86doyA7MUDkZ9N9O",
   "tags": []
 }
