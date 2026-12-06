@@ -138,7 +138,7 @@
     },
     {
       "parameters": {
-        "endpointUrl": "https://YOUR_N8N_HOST/mcp/YOUR_MCP_ENDPOINT_ID",
+        "endpointUrl": "http://host.docker.internal:5678/mcp/cf781720-ad7d-42e6-a3a2-417761b88a4b",
         "tool": {
           "__rl": true,
           "value": "Call_Groww_SBI_Approved_Feedback_Action_",
@@ -211,7 +211,8 @@
         0
       ],
       "id": "b7e4c25f-1d52-4dcc-99f8-373aeee9e245",
-      "name": "Wait"
+      "name": "Wait",
+      "webhookId": "fe6749d1-e969-446a-93fe-e2723d2ee70c"
     }
   ],
   "pinData": {},
@@ -323,6 +324,11 @@
     "availableInMCP": true
   },
   "versionId": "58820330-b281-457a-9bca-15c0eed79ed8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "37053393dbef4a4beee88bdf7cbe34f8146fc9c85c0cfcc26019deabbd32e21c"
+  },
   "nodeGroups": [],
+  "id": "8gKtOu1Na20ez2b6",
   "tags": []
 }
