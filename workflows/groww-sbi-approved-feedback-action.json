@@ -43,11 +43,10 @@
       ],
       "id": "794e59b2-fe23-4c47-bf87-e17b5d00884b",
       "name": "Create a draft",
-      "webhookId": "6dc09888-990c-4408-9ad8-6dfbc6b48a54",
+      "webhookId": "[REDACTED_WEBHOOK_ID]",
       "retryOnFail": true,
       "credentials": {
         "gmailOAuth2": {
-          "id": "USLWc48Ad76BNjv2",
           "name": "Gmail account"
         }
       }
@@ -69,7 +68,6 @@
       "name": "HTTP Request",
       "credentials": {
         "gmailOAuth2": {
-          "id": "USLWc48Ad76BNjv2",
           "name": "Gmail account"
         }
       }
@@ -77,7 +75,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://docs.googleapis.com/v1/documents/1xAjPiOTBnbHs_8j_GAhtpZdmV4hHp0eAxmHDpyQzv9o:batchUpdate",
+        "url": "https://docs.googleapis.com/v1/documents/<GOOGLE_DOC_ID>:batchUpdate",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "googleDocsOAuth2Api",
         "sendBody": true,
@@ -95,7 +93,6 @@
       "name": "HTTP Request1",
       "credentials": {
         "googleDocsOAuth2Api": {
-          "id": "IYXC7hzbwI0xi7BV",
           "name": "Google Docs account"
         }
       }
@@ -116,7 +113,7 @@
     {
       "parameters": {
         "operation": "get",
-        "documentURL": "1xAjPiOTBnbHs_8j_GAhtpZdmV4hHp0eAxmHDpyQzv9o",
+        "documentURL": "<GOOGLE_DOC_ID>",
         "simple": false
       },
       "type": "n8n-nodes-base.googleDocs",
@@ -129,7 +126,6 @@
       "name": "Get a document",
       "credentials": {
         "googleDocsOAuth2Api": {
-          "id": "IYXC7hzbwI0xi7BV",
           "name": "Google Docs account"
         }
       }
@@ -198,12 +194,9 @@
     "binaryMode": "separate",
     "availableInMCP": true
   },
-  "versionId": "bec719ea-cedb-490c-bb5a-98df16489dd5",
   "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "37053393dbef4a4beee88bdf7cbe34f8146fc9c85c0cfcc26019deabbd32e21c"
+    "templateCredsSetupCompleted": true
   },
   "nodeGroups": [],
-  "id": "86doyA7MUDkZ9N9O",
   "tags": []
 }
