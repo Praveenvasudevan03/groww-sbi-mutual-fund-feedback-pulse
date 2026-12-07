@@ -13,7 +13,7 @@
       ],
       "id": "155b0704-b4e7-4eb5-84f8-b9c797518823",
       "name": "MCP Server Trigger",
-      "webhookId": "cf781720-ad7d-42e6-a3a2-417761b88a4b"
+      "webhookId": "[REDACTED_WEBHOOK_ID]"
     },
     {
       "parameters": {
@@ -64,11 +64,7 @@
     "binaryMode": "separate",
     "availableInMCP": true
   },
-  "versionId": "5f7743c7-204f-4c4c-9f55-53bee853e999",
-  "meta": {
-    "instanceId": "37053393dbef4a4beee88bdf7cbe34f8146fc9c85c0cfcc26019deabbd32e21c"
-  },
+  "meta": {},
   "nodeGroups": [],
-  "id": "tHhwEnjWPyjdsV9U",
   "tags": []
 }
