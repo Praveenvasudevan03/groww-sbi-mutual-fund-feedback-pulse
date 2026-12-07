@@ -1,0 +1,7 @@
+1. Base Expense Ratio as per Regulation 66(7) of SEBI (Mutual Funds) Regulations, 2026.
+2. Brokerage Cost as per Regulation 66(9) of SEBI (Mutual Funds) Regulations, 2026.
+3. Transaction cost incurred for the purpose of execution of trade as referred under Regulation 66(10) of SEBI (Mutual Funds) Regulations, 2026.
+4. Present GST rate is 18%.
+5. Percentages mentioned above are annualized and calculated as a percentage of the AUM.
+6. Base Expense Ratio of direct plan shall have a lower expense ratio excluding distribution expenses, commission, etc., and no commission shall be paid from such plans.
+7. Statutory levies include GST on applicable Base Expense Ratio, Brokerage and Transaction Cost incurred for the purpose of execution of trade, and statutory taxes such as STT/CTT, stamp duty.
