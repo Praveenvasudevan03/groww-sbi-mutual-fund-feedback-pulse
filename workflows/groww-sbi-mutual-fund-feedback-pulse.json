@@ -27,7 +27,7 @@
     },
     {
       "parameters": {
-        "fileSelector": "/files/groww_mutual_fund_reviews_clustered.csv",
+        "fileSelector": "/files/<REVIEWS_CSV_FILENAME>",
         "options": {}
       },
       "type": "n8n-nodes-base.readWriteFile",
@@ -212,7 +212,7 @@
       ],
       "id": "b7e4c25f-1d52-4dcc-99f8-373aeee9e245",
       "name": "Wait",
-      "webhookId": "fe6749d1-e969-446a-93fe-e2723d2ee70c"
+      "webhookId": "[REDACTED_WEBHOOK_ID]"
     }
   ],
   "pinData": {},
@@ -323,12 +323,9 @@
     "binaryMode": "separate",
     "availableInMCP": true
   },
-  "versionId": "58820330-b281-457a-9bca-15c0eed79ed8",
   "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "37053393dbef4a4beee88bdf7cbe34f8146fc9c85c0cfcc26019deabbd32e21c"
+    "templateCredsSetupCompleted": true
   },
   "nodeGroups": [],
-  "id": "8gKtOu1Na20ez2b6",
   "tags": []
 }
